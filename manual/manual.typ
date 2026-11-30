@@ -400,6 +400,72 @@ sets the starting point and the CV moves it from there. The stage that adds
 them inverts the voltage, which every firmware corrects for, so turning the
 knob clockwise or raising the CV always counts as up. The CV spans about
 five volts, enough for five octaves where a firmware tracks 1 V/oct.
+
+#pagebreak(weak: true)
+
+== Connecting power
+
+The melon gets its power from the bus board of your case through a 10-pin
+ribbon cable. One edge of the cable is red, and that wire carries −12 V.
+Hold the module with its back towards you and the top up: the red stripe
+goes at the bottom of the power header, on the side of the jacks. At the
+other end it goes to the side of the bus board marked −12 V.
+
+// The back of the board drawn 1:1 from the KiCad files, with a magnified
+// detail of the header. Positions are in millimetres from the left edge of
+// the page and the top of the figure, as in assets/power.svg.
+#let figure-at(x, y, body) = place(top + left, dx: x * 1mm - 15mm,
+  dy: y * 1mm, body)
+#let tag(body) = text(font: display, weight: 700, size: 6pt,
+  tracking: 0.18em, fill: ink-soft, upper(body))
+#let pin(body, fill: ink) = text(font: display, weight: 700, size: 7pt,
+  fill: fill, body)
+// Rows of the header in the detail, top to bottom.
+#let rows = (57.39, 65.52, 73.65, 81.78, 89.9)
+#block(height: 120mm, width: 100%, {
+  figure-at(0, 0, image("assets/power.svg", width: 148mm))
+  figure-at(15, 6, block(width: 27mm, stack(spacing: 2.6mm,
+    par(leading: 0.4em, text(font: display, style: "italic", weight: 800,
+      size: 11pt)[Seen from the back]),
+    line(length: 10mm, stroke: 0.8pt + flesh),
+    text(size: 7.5pt, fill: ink-soft)[With the top up, as it sits in the
+      case.],
+  )))
+  figure-at(44, 1.2, box(width: 20mm, align(center, tag[Top])))
+  figure-at(44, 115.6, box(width: 20mm, align(center, tag[Bottom])))
+  figure-at(15, 61, text(size: 7.5pt, style: "italic", fill: ink-soft)[
+    ← To the bus board])
+  figure-at(17, 79.35, circle(radius: 0.6mm, fill: flesh-deep))
+  figure-at(17.55, 80, line(length: 4.5mm, angle: 90deg,
+    stroke: 0.5pt + flesh-deep))
+  figure-at(15, 85.5, block(width: 26mm, {
+    text(font: display, weight: 700, size: 9pt, fill: flesh-deep)[Red stripe]
+    linebreak()
+    text(size: 8pt)[−12 V. It goes at the bottom, toward the jacks.]
+  }))
+  figure-at(80, 22, block(width: 53mm, {
+    text(font: display, weight: 700, size: 9pt, fill: flesh-deep)[
+      Under the plug]
+    linebreak()
+    text(size: 8pt)[The board is marked too, with +12 and −12 beside the pins
+      and _red stripe_ just below them. The print is small, and the plug
+      covers it.]
+  }))
+  for (y, body, fill) in ((rows.at(0), [+12 V], ink),
+      (rows.at(2), [GND], ink), (rows.at(4), [−12 V], flesh-deep)) {
+    figure-at(80, y - 1.6, box(width: 10.6mm, align(right,
+      pin(fill: fill, body))))
+  }
+  figure-at(91.1, rows.at(1) - 0.9, line(length: (rows.at(3) - rows.at(1))
+    * 1mm + 1.8mm, angle: 90deg, stroke: 0.5pt + ink-soft))
+})
+
+#note(colour: flesh)[
+  Switch off your case before you plug in or unplug a module, and make sure
+  the plug sits on all ten pins. If the cable goes on the wrong way round,
+  diodes on the melon keep the power out and the module simply stays off.
+  Turn the plug around and it will start.
+]
 ]
 
 // ---------------------------------------------------------------- build
