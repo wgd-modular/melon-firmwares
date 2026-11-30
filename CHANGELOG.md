@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.1](https://github.com/wgd-modular/melon-firmwares/compare/v1.8.0...v1.8.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* Explain which way round the power cable goes in the manual ([#43](https://github.com/wgd-modular/melon-firmwares/issues/43)) ([8b332af](https://github.com/wgd-modular/melon-firmwares/commit/8b332af085b5e46db361c0c3ed53253d65f9310b))
+
 ## [1.8.0](https://github.com/wgd-modular/melon-firmwares/compare/v1.7.0...v1.8.0) (2026-11-24)
 
 
