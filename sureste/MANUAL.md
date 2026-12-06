@@ -10,7 +10,7 @@ Este firmware convierte el Melon en un instrumento con sonidos de Sureste organi
 |---|---|
 | **IN1** | Toca una nota. |
 | **IN2** | Toca la misma nota en otro punto de la familia: P1 desplazado entre 15 y 40 % del recorrido, hacia un lado u otro (rebota en los extremos, distinto en cada golpe). Algo más fuerte que IN1. |
-| **P3 + CV** | La nota. El CV toca melodías (1V/oct) y P3 transpone. |
+| **P3 + CV** | La nota. El CV toca melodías (1V/oct) y P3 transpone. En lamelófonos, gamelán, handpan y barras las notas que ya suenan también siguen el CV (ver Glide con el CV). |
 | **P1** | La posición dentro de la familia: cada extremo es un instrumento y entre ellos el timbre cambia de forma continua (ver Sonidos). Se lee en el momento de cada golpe. |
 | **P2** | El largo de las notas. A la izquierda muy cortas, a la derecha largas. Cambia también las notas que ya están sonando. |
 | **Botón corto** (menos de 2 segundos) | Pasa al sonido siguiente. El cambio ocurre 300 ms después de soltar, para dejar espacio al doble click. |
@@ -87,6 +87,14 @@ Cada recorrido es continuo: las proporciones de los armónicos, la caja, el bril
 Si IN1 e IN2 llegan juntos suenan dos notas de la misma altura, una de cada entrada, como un rasgueo: la de IN2 entra entre 12 y 25 ms después (distinto en cada golpe) y con el timbre desplazado. Cada nota baja 3 dB en ese caso, para que la suma no sature.
 
 Un ejemplo con un divisor de clock: la salida rápida a IN1 y la lenta a IN2. Así algunas notas se doblan con otra mirada del mismo instrumento.
+
+## Glide con el CV
+
+En lamelófonos, gamelán, handpan y barras, una nota sigue el CV después del golpe. Un slew, un módulo de glide o un LFO en el CV dobla las notas que están sonando, hasta una octava por encima o por debajo de la altura del golpe. Las cuerdas de caja y las arpas y cítaras mantienen la altura del golpe.
+
+El golpe se ajusta a la escala, como siempre. Mientras la nota suena, su altura sigue el CV y es atraída hacia las notas de la escala: queda casi plana cerca de cada nota, se mueve más rápido entre dos y no da saltos. Con la escala libre (Libre) la nota sigue el CV exactamente. Con cualquier fuente de CV, como un secuenciador, un LFO o voltajes al azar, el resultado es un glide entre notas de la escala sin necesitar un cuantizador externo.
+
+Mientras se elige una escala o una tónica con el botón apretado, la nota queda donde estaba P3 al empezar la elección.
 
 ## Escalas
 

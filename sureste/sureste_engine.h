@@ -305,6 +305,9 @@ struct Sub {
 
   Mode modes[MAX_MODES];
   int nModes;
+  // live pitch (Libre mode): base angle and gain of every mode, base frequency of every ring
+  bool rtInit = false;
+  float rtW0[MAX_MODES], rtGk[MAX_MODES], rPf0[24], lastMul = 1.0f;
   float exc[EXC_MAX];
   int burstLen;
 
@@ -1116,7 +1119,7 @@ struct Sub {
     sr = sampleRate; eng = engine; freq = f; vel = v; rng.s = seed; accent = acc; morph = morphPos; lateW = 0.0f; famGain = 1.0f; atkA = 0.0f; atkC = 0.0f;
     n = ns = 0; nModes = nStr = nPeaks = 0; burstLen = 0; onsetN = 0; trN = 0;
     hasMellow = hasWarp = hasBuzz = latOn = vibOn = false; nRings = 0; hasMemb = false; rCap = RMAX;
-    satDrv = 0.0f; byp = 0.0f; lastA = 0.0f; lp = 0.0f;
+    satDrv = 0.0f; byp = 0.0f; lastA = 0.0f; lp = 0.0f; rtInit = false; lastMul = 1.0f;
     mem = arena; memLeft = arenaLeft;
     n1 = gain1; n2 = gain2;
     switch (eng) {
@@ -1157,6 +1160,7 @@ struct Sub {
     // pizzicato: P2 starts at x0.12 (~120 ms) instead of x0.02 (JKO 2026-11-18:
     // the far left was far too short); the rest of the travel is spread up to x1
     if (eng == PIZZ) mul = PIZZ_MIN_DECAY + (1.0f - PIZZ_MIN_DECAY) * (mul - 0.02f) / 0.98f;
+    lastMul = mul;
     for (int i = 0; i < nStr; i++) str[i].setDecay(mul);
     if (nRings) ringsDecay(mul);
     for (int i = 0; i < nModes; i++) {
@@ -1165,6 +1169,36 @@ struct Sub {
       float r = expf(-6.91f / (t * sr));
       m.a1 = 2.0f * r * m.cw;
       m.a2 = -r * r;
+    }
+  }
+
+  // Follow a pitch change while the note rings: every mode and ring moves by `ratio`
+  // (current pitch / pitch at the strike). Only the modal engines (no strings); the
+  // transient and body filters keep their own frequencies. Runs on core 0, like setDecay.
+  void retune(float ratio) {
+    if (nStr) return;
+    if (!rtInit) {
+      for (int i = 0; i < nModes; i++) {
+        rtW0[i] = acosf(clampf(modes[i].cw, -1.0f, 1.0f));
+        float sn = sinf(rtW0[i]);
+        rtGk[i] = sn > 1e-4f ? modes[i].g / sn : 0.0f;
+      }
+      for (int i = 0; i < nRings && i < 24; i++) rPf0[i] = rPf[i];
+      rtInit = true;
+    }
+    for (int i = 0; i < nModes; i++) {
+      if (modes[i].kind == BODY) continue;                // the body of the instrument does not follow the string
+      Mode& m = modes[i];
+      float w = fminf(rtW0[i] * ratio, 2.8f);
+      float r = sqrtf(fmaxf(0.0f, -m.a2));
+      float cw = cosf(w);
+      m.a1 = 2.0f * r * cw;
+      m.cw = cw;
+      if (rtGk[i] != 0.0f) m.g = rtGk[i] * sinf(w);
+    }
+    for (int i = 0; i < nRings && i < 24; i++) {
+      rPf[i] = fminf(rPf0[i] * ratio, 0.45f);
+      ringsCoef(i, lastMul);
     }
   }
 
@@ -1440,6 +1474,7 @@ struct Voice {
     wait = orgWait;
   }
   void setDecay(float mul) { for (int k = 0; k < nSub; k++) sub[k].setDecay(mul); }
+  void retune(float ratio) { for (int k = 0; k < nSub; k++) sub[k].retune(ratio); }
   ESP_FAST float process() {
     if (wait > 0) { wait--; return 0.0f; }
     float s = 0.0f;
