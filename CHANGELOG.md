@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.9.0](https://github.com/wgd-modular/melon-firmwares/compare/v1.8.1...v1.9.0) (2026-12-06)
+
+
+### Features
+
+* add Sureste, six families of world instruments for Melon ([621a8da](https://github.com/wgd-modular/melon-firmwares/commit/621a8daec976a821a64147de48289aed10ba8692))
+* **sureste:** ringing notes follow the CV, pulled toward the notes of the scale ([#48](https://github.com/wgd-modular/melon-firmwares/issues/48)) ([d26d062](https://github.com/wgd-modular/melon-firmwares/commit/d26d062e743c8d0784f07b59326fad23991e6115))
+
 ## [1.8.1](https://github.com/wgd-modular/melon-firmwares/compare/v1.8.0...v1.8.1) (2026-11-30)
 
 
