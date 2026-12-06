@@ -97,6 +97,12 @@ static esp::Voice voices[POOL];
 static volatile uint8_t vstate[POOL];
 static volatile uint32_t vorder[POOL];
 static int vfade[POOL];
+static float vmidi0[POOL];      // CV pitch (semitones, not quantised) at the strike
+static float vq[POOL];          // pitch of the strike (quantised), MIDI semitones
+static float vf0[POOL];         // the attracted pitch of the CV at the strike
+static uint8_t vinstr[POOL], vsel[POOL];   // sound and scale option of the strike
+static float vcents[POOL];      // retune applied so far, in ln(ratio)
+static bool vtrack[POOL];
 static uint32_t g_order = 0;
 
 static uint sliceAudio, sliceIRQ;
@@ -348,6 +354,31 @@ static float quantise(float midi, uint8_t sound, uint8_t sel, uint8_t tonic) {
   return 65.406f * powf(2.0f, (oct * 1200.0f + best + (float)tonic * 100.0f) / 1200.0f);
 }
 
+// While a note rings its pitch follows the CV, pulled toward the notes of the scale: between two
+// neighbouring notes the pitch moves along an S curve, flat near each note and steep around the
+// middle, so it never stops dead and never jumps. ATTRACT is the exponent of the curve: 1 follows
+// the CV exactly, larger values hold the notes harder (3 is a medium pull; tune by ear).
+// Libre follows the CV exactly. Returns MIDI semitones.
+static const float ATTRACT = 3.0f;
+static float attract(float midi, uint8_t instr, uint8_t sel, uint8_t tonic) {
+  if (sel == SEL_FREE) return midi;
+  float L, U;
+  if (sel == SEL_CHROMATIC) { L = floorf(midi); U = L + 1.0f; }
+  else {
+    const Scale& sc = sel == 0 ? *SOUND_SCALE[instr] : *SCALE_LIST[sel - 1];
+    float rel = midi - 36.0f - (float)tonic;
+    float oct = floorf(rel / 12.0f);
+    float cents = (rel - oct * 12.0f) * 100.0f;
+    float lo = 0.0f, hi = 1200.0f;
+    for (int i = 0; i < sc.n; i++) { if (sc.c[i] <= cents) lo = sc.c[i]; else { hi = sc.c[i]; break; } }
+    float base = 36.0f + (float)tonic + oct * 12.0f;
+    L = base + lo / 100.0f; U = base + hi / 100.0f;
+  }
+  float x = esp::clampf((midi - L) / (U - L), 0.0f, 1.0f);
+  float sx = x < 0.5f ? 0.5f * powf(2.0f * x, ATTRACT) : 1.0f - 0.5f * powf(2.0f * (1.0f - x), ATTRACT);
+  return L + (U - L) * sx;
+}
+
 // The LED confirms a choice: every option has its own colour while the button is held.
 // Scale: option 0 (the family's own) is white and options 1..10 use ten hues of the colour wheel.
 // Tonic: the 12 tonics use twelve hues, paler than the scales.
@@ -404,9 +435,39 @@ static void play_note(bool in1, bool in2) {
   bool pair = esp::SOUNDS[g_instr].b != esp::NO_ENGINE;
   g_rand ^= micros();
   int b = in2 ? prepare_note(freq, pair ? vel : fminf(2.0f, vel + 0.6f), true, axis ? displaced(p1) : p1) : -1;
+  // the ringing note follows the change of the CV since the strike, whatever the scale: the strike snaps, the bend does not
+  float qMidi = 69.0f + 12.0f * log2f(freq / 440.0f), f0 = attract(midi, g_instr, sel, g_tonic);
+  int vs[2] = {a, b};
+  for (int k = 0; k < 2; k++) if (vs[k] >= 0) { int v = vs[k]; vmidi0[v] = midi; vq[v] = qMidi; vf0[v] = f0; vinstr[v] = g_instr; vsel[v] = sel; vcents[v] = 0.0f; vtrack[v] = true; }
   if (a >= 0 && b >= 0) voices[b].wait += (int)(FS * strumMs(g_instr) / 1000.0f);
   if (a >= 0 && b >= 0) { voices[a].amp *= 0.7f; voices[b].amp *= 0.7f; }  // two notes at once: -3 dB each so the sum does not saturate
   release_notes(a, b);
+}
+
+// The notes that are ringing follow the change of the CV since their strike, in any scale
+// (a slew or glide on the CV bends them; the next strike snaps again). Only the modal
+// families; the strings keep the pitch of the strike.
+static void update_pitch() {
+  static uint32_t last = 0;
+  uint32_t now = millis();
+  if (now - last < 2) return;
+  last = now;
+  if (g_btnDown && g_btnMode != BM_NONE) return;     // choosing a scale or tonic: the note stays
+  bool any = false;
+  for (int i = 0; i < POOL; i++) if (vstate[i] == V_PLAY && vtrack[i]) { any = true; break; }
+  if (!any) return;
+  float midi = NOTE_BOTTOM + readA2Counts() * CV_OCTAVES * 12.0f / 4095.0f;
+  for (int i = 0; i < POOL; i++) {
+    if (vstate[i] != V_PLAY || !vtrack[i]) continue;
+    // pitch = the attracted CV; the gap between the strike (quantised) and the attracted CV at the
+    // strike fades out over the first semitone the CV moves, so there is no jump at the start
+    float d = fabsf(midi - vmidi0[i]);
+    float pitch = attract(midi, vinstr[i], vsel[i], g_tonic) + (vq[i] - vf0[i]) * (1.0f - fminf(1.0f, d));
+    float lr = esp::clampf(pitch - vq[i], -12.0f, 12.0f) * 0.05776227f;   // ln(2) / 12
+    if (fabsf(lr - vcents[i]) < 0.0009f) continue;   // about 1.5 cents: ignore the jitter of the knob
+    vcents[i] = lr;
+    voices[i].retune(expf(lr));
+  }
 }
 
 static void update_decay() {
@@ -638,8 +699,12 @@ void loop() {
     g_flashMs = millis();
   }
   update_decay();
+  update_pitch();
   handle_button();
   update_led();
   save_settings_if_idle();
-  if (Serial.available()) { int ch = Serial.read(); if (ch == 'b') bench(); else if (ch == 'B') benchSweep(); }
+  if (Serial.available()) { int ch = Serial.read(); if (ch == 'b') bench(); else if (ch == 'B') benchSweep(); else if (ch == 's') {
+      Serial.printf("tonic %d, current sound %d\n", g_tonic, g_instr + 1);
+      for (int k = 0; k < esp::NUM_SOUNDS; k++) Serial.printf("sound %d: scale option %d%s\n", k + 1, g_scaleSel[esp::SOUNDS[k].a], g_scaleSel[esp::SOUNDS[k].a] == SEL_FREE ? " (free)" : "");
+    } }
 }

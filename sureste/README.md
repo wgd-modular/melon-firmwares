@@ -14,7 +14,7 @@ Spanish version: [MANUAL.md](MANUAL.md).
 | **IN2** | Plays the same note at another point of the family: P1 shifted by 15 to 40 % of the travel, to either side (it bounces back at the ends and changes on every hit). Somewhat louder than IN1. |
 | **P1** | Position inside the family. Each end is an instrument, and between them the timbre changes continuously (see Families). It is read at the moment of each hit. |
 | **P2** | Length of the notes: very short on the left, long on the right. It also changes the notes that are already ringing. |
-| **P3 + CV** | The note. The CV plays melodies (1V/oct) and P3 transposes. |
+| **P3 + CV** | The note. The CV plays melodies (1V/oct) and P3 transposes. In lamellophones, gamelan, handpan and bars the notes that are ringing also follow the CV (see Glide with the CV). |
 | **Button, short press** (under 2 seconds) | Next family. The change happens 300 ms after release, to leave room for a double click. |
 | **Button, long press** (2 seconds or more) | Previous family. From 2 seconds on the LED turns soft white. |
 | **Button held + P3** | Chooses the scale of the current family (see Scales). |
@@ -89,6 +89,14 @@ Every travel is continuous: the proportions of the overtones, the body, the brig
 When IN1 and IN2 arrive together, two notes of the same pitch sound, one from each input, like a strum: the IN2 note enters 12 to 25 ms later (different on every hit) with the timbre shifted. Each note is 3 dB lower in that case, so that the sum does not saturate.
 
 An example with a clock divider: the fast output to IN1 and the slow one to IN2. Some notes get doubled with another view of the same instrument.
+
+## Glide with the CV
+
+In lamellophones, gamelan, handpan and bars, a note keeps following the CV after the hit. A slew, a glide module or an LFO on the CV bends the notes that are ringing, up to one octave above or below the pitch of the hit. Box strings and harps and zithers keep the pitch of the hit.
+
+The hit snaps to the scale, as always. While the note rings, its pitch follows the CV and is pulled toward the notes of the scale: it stays almost flat near each note, moves faster between two notes and never jumps. With a free scale (Libre) the note follows the CV exactly. With any CV source, such as a sequencer, an LFO or random voltages, the result is a glide between notes of the scale without an external quantizer.
+
+While a scale or a tonic is being chosen with the button held, the note stays where P3 was when the choice began.
 
 ## Scales
 
@@ -165,9 +173,11 @@ The module remembers the family, the scale of each family and the tonic when it 
 3. A new disk appears. Copy the file `sureste.uf2` onto it.
 4. The board restarts by itself with the new firmware.
 
+A printable A5 manual is in [manual-a5.en.pdf](manual-a5.en.pdf) (Spanish: [manual-a5.pdf](manual-a5.pdf)).
+
 ## Technical notes
 
-The engines run in real time at 36,621 Hz on the second core: modal resonators, Karplus-Strong strings and a resonator bank for the bars. Four voices use between 25 % and 72 % of the audio budget, depending on the family. The sources of the sounds and their calibration tables are in `sureste_engine.h` and `sureste_gains.h`; `dev/calib.cpp` regenerates the gain table. Compile with the `rp2040:rp2040:seeed_xiao_rp2350:freq=200,opt=Optimize2` board of the Earle Philhower core. Sending `b` over the USB serial port prints the cost of each family, and `B` prints it along the whole travel of P1.
+The engines run in real time at 36,621 Hz on the second core: modal resonators, Karplus-Strong strings and a resonator bank for the bars. Four voices use between 25 % and 72 % of the audio budget, depending on the family. The sources of the sounds and their calibration tables are in `sureste_engine.h` and `sureste_gains.h`; `dev/calib.cpp` regenerates the gain table. Compile with the `rp2040:rp2040:seeed_xiao_rp2350:freq=200,opt=Optimize2` board of the Earle Philhower core. Sending `b` over the USB serial port prints the cost of each family, `B` prints it along the whole travel of P1 and `s` prints the scale option saved for each family.
 
 ## License
 
