@@ -1,6 +1,6 @@
 # Sureste
 
-Sureste gathers sounds from the global south and the east: Asia-Pacific, the Orient and South America.
+Sureste gathers sounds from the global south and the east: Asia-Pacific, Africa, Iran and South America.
 
 Sureste turns the Melon into an instrument with sounds from the Sureste bank, grouped in families. Each family covers several related instruments, and P1 moves the timbre from one end to the other. There are six families: lamellophones, gamelan, handpan, bars, box strings, and harps and zithers. Each hit plays one note, and earlier notes keep ringing while they fade. Up to four notes can sound at once.
 

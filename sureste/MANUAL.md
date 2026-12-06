@@ -1,6 +1,6 @@
 # Sureste para Melon
 
-Sureste reúne sonidos del sur global y del este: Asia-Pacífico, Oriente y Sudamérica.
+Sureste reúne sonidos del sur global y del este: Asia-Pacífico, África, Irán y Sudamérica.
 
 Este firmware convierte el Melon en un instrumento con sonidos de Sureste organizados en familias. Cada familia es un instrumento amplio: P1 recorre su timbre de un extremo al otro. Hay seis familias: lamelófonos, gamelán, handpan, barras, cuerdas de caja y arpas y cítaras. Cada golpe toca una nota, y las notas anteriores siguen sonando mientras se apagan. Pueden sonar hasta cuatro notas a la vez. La versión en inglés está en [README.md](README.md).
 
