@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sureste for Melon</title>
+<style>
+  @page { size: A5; margin: 11mm 11mm 12mm 11mm; }
+  :root { --ink: #1a1a1a; --soft: #666; --line: #cfcfcf; --band: #f2f2f2; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; color: var(--ink); }
+  body { font-family: "CF Arche Grotesk", "Helvetica Neue", Arial, sans-serif; font-size: 8.6pt; line-height: 1.35;
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .num, td.n, .mono { font-family: "CF Cronica Mono", "CF Crónica Mono", Menlo, monospace; }
+  section { page-break-after: always; }
+  section:last-child { page-break-after: auto; }
+  h1 { font-size: 20pt; margin: 0 0 1mm; font-weight: 700; letter-spacing: -0.01em; }
+  .sub { color: var(--soft); margin: 0 0 4mm; font-size: 9pt; }
+  h2 { font-size: 11pt; margin: 0 0 2.5mm; font-weight: 700; border-bottom: 1.2pt solid var(--ink); padding-bottom: 1mm; }
+  h3 { font-size: 9pt; margin: 4mm 0 1.5mm; font-weight: 700; }
+  p { margin: 0 0 2mm; }
+  .note { color: var(--soft); font-size: 7.8pt; margin-top: 1.5mm; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 2mm; }
+  th { text-align: left; font-weight: 700; font-size: 7.4pt; text-transform: uppercase; letter-spacing: 0.04em;
+       color: var(--soft); border-bottom: 0.8pt solid var(--ink); padding: 1mm 1.2mm; }
+  td { border-bottom: 0.5pt solid var(--line); padding: 1.15mm 1.2mm; vertical-align: top; }
+  tr:last-child td { border-bottom: 0.8pt solid var(--ink); }
+  td.n { width: 6mm; text-align: right; color: var(--soft); }
+  td.k { font-weight: 700; white-space: nowrap; }
+  td.w, td.led { white-space: nowrap; }
+  td.c { text-align: center; }
+  .sw { display: inline-block; width: 3.2mm; height: 3.2mm; border-radius: 50%; vertical-align: -0.6mm;
+        margin-right: 1.4mm; border: 0.4pt solid rgba(0,0,0,0.35); }
+  .tight td { padding-top: 0.9mm; padding-bottom: 0.9mm; }
+  .cents { font-family: "CF Cronica Mono", "CF Crónica Mono", Menlo, monospace; font-size: 7.6pt; white-space: nowrap; }
+  ol { margin: 0 0 2mm; padding-left: 5mm; }
+  ol li { margin-bottom: 1mm; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .foot { margin-top: 5mm; color: var(--soft); font-size: 7.6pt; }
+</style>
+</head>
+<body>
+<section>
+  <h1>Sureste for Melon</h1>
+  <p class="sub">Firmware for the Melon module by wgd modular</p>
+  <p>This firmware turns the Melon into an instrument with six families of sounds from the global south and the east: Asia-Pacific, Africa, Iran and South America. Each family gathers several related instruments, and P1 moves its timbre from one end to the other. Each hit plays one note.</p>
+
+  <table class="tight" style="margin:2mm 0 4mm">
+    <tr><th>Item</th><th>Value</th></tr>
+    <tr><td class="k">Families</td><td class="num">6</td></tr>
+    <tr><td class="k">Notes at once</td><td class="num">4</td></tr>
+    <tr><td class="k">Tuning</td><td>Scale per family (<span class="num">11</span> options), chromatic or free, and a global tonic</td></tr>
+    <tr><td class="k">Note input</td><td>CV <span class="num">1V/oct</span></td></tr>
+    <tr><td class="k">Memory</td><td>Family, scale of each family and tonic, kept at power off</td></tr>
+  </table>
+
+  <h2>Controls</h2>
+  <table class="tight">
+    <tr><th>Control</th><th>What it does</th></tr>
+    <tr><td class="k">IN1</td><td>Plays a note at the position of P1.</td></tr>
+    <tr><td class="k">IN2</td><td>Plays the same note at another point of the family: P1 shifted by <span class="num">15</span> to <span class="num">40</span> % of the travel, to either side. The shift bounces back at the ends and changes on every hit. Somewhat louder than IN1.</td></tr>
+    <tr><td class="k">P1</td><td>Position inside the family. Each end is an instrument and between them the timbre changes continuously. It is read at the moment of each hit.</td></tr>
+    <tr><td class="k">P2</td><td>Length of the notes: short on the left, long on the right. It also changes the notes that are already ringing.</td></tr>
+    <tr><td class="k">P3 + CV</td><td>The note. The CV plays melodies and P3 transposes.</td></tr>
+    <tr><td class="k">Button</td><td>Changes family, and with P3 chooses the scale and the tonic (see the Button table).</td></tr>
+    <tr><td class="k">OUT</td><td>Audio output.</td></tr>
+  </table>
+  <p class="note">The note and the position of P1 are read at the moment of each hit.</p>
+
+  <h3 style="margin-top:4mm">IN1 and IN2 together</h3>
+  <p>Two notes of the same pitch sound, like a strum: the IN2 note enters between <span class="num">12</span> and <span class="num">25</span> ms after the IN1 note (different on every hit) with the timbre shifted. Each note is 3 dB lower in that case, so that the sum does not saturate. With a clock divider, for example, the fast output can go to IN1 and the slow one to IN2.</p>
+
+  <h3 style="margin-top:4mm">Glide with the CV</h3>
+  <p>In all six families a note keeps following the CV after the hit, up to one octave above or below. The hit snaps to the scale and the ringing note is pulled toward the notes of the scale; with a free scale it follows the CV exactly.</p>
+</section>
+
+<section>
+  <h2>Families</h2>
+  <table>
+    <tr><th></th><th>Family</th><th>P1, left to right</th><th>LED</th><th>Scale</th></tr>
+    <tr><td class="n">1</td><td class="k">Lamellophones</td><td>Sanza, likembé, mbira</td><td class="led"><span class="sw" style="background:#FFD000"></span>yellow</td><td>Equiheptatonic</td></tr>
+    <tr><td class="n">2</td><td class="k">Gamelan</td><td>Gamelan, Bali bells, singing bowls</td><td class="led"><span class="sw" style="background:#FF2AA0"></span>magenta</td><td>Slendro</td></tr>
+    <tr><td class="n">3</td><td class="k">Handpan</td><td>Handpan, handpan with gu</td><td class="led"><span class="sw" style="background:#20C8FF"></span>sky blue</td><td>Kurd</td></tr>
+    <tr><td class="n">4</td><td class="k">Bars</td><td>Wood bar, Oaxaca marimba, balafon, metal bar</td><td class="led"><span class="sw" style="background:#9A5A28"></span>brown</td><td>Major pentatonic</td></tr>
+    <tr><td class="n">5</td><td class="k">Box strings</td><td>Ronroco, charango, guitarrón</td><td class="led"><span class="sw" style="background:#FF7A00"></span>amber</td><td>Minor pentatonic</td></tr>
+    <tr><td class="n">6</td><td class="k">Harps and zithers</td><td>Kora, koto, santur</td><td class="led"><span class="sw" style="background:#FF3010"></span>red</td><td>Major</td></tr>
+  </table>
+  <p class="note">After family 6 comes 1, and before 1 comes 6. The scale does not change when P1 moves. The bars use a resonator bank based on Rings by Mutable Instruments (Emilie Gillet, MIT license).</p>
+
+  <h3>What you hear along the travel</h3>
+  <table class="tight">
+    <tr><th>Family</th><th>Left</th><th>Center</th><th>Right</th></tr>
+    <tr><td class="k">Lamellophones</td><td>Bamboo sanza, muted, with the "tuc" of the finger</td><td>Metal likembé, brighter, with a machine-like buzz</td><td>Saturated mbira, with the tin rattles</td></tr>
+    <tr><td class="k">Gamelan</td><td>Few overtones and a beating of about 4 Hz</td><td>Bali bells, the brightest point</td><td>Singing bowls, darker with long tails</td></tr>
+    <tr><td class="k">Handpan</td><td>Steel handpan</td><td colspan="2">The low body of the gu (about 60 Hz) and the sympathetic pads come in</td></tr>
+    <tr><td class="k">Bars</td><td>Wood bar, dry and short</td><td>Oaxaca marimba, then balafon</td><td>Metal bar, long and bright</td></tr>
+    <tr><td class="k">Box strings</td><td>Ronroco, dark, long tails</td><td>Charango, bright, short tails, present octave</td><td>Guitarrón, four strings in unison with octaves</td></tr>
+    <tr><td class="k">Harps and zithers</td><td>Kora, dark, large body</td><td>Koto, more attack</td><td>Santur, very bright, with sympathetic strings</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Scales</h2>
+  <p>Each family has its factory scale, with C as the base. Notes that arrive through the CV snap to it. The numbers are cents above C; in parentheses, the nearest piano note and its deviation. Slendro and equiheptatonic have notes that do not exist on a piano.</p>
+  <table>
+    <tr><th>Scale</th><th>Family</th><th>Notes</th></tr>
+    <tr><td class="k">Equi&shy;heptatonic</td><td class="w">1</td><td><span class="cents">0 171 343 514 686 857 1029</span><br>C (D −29) (E♭ +43) (F +14) (G −14) (A −43) (B♭ +29)</td></tr>
+    <tr><td class="k">Slendro</td><td class="w">2</td><td><span class="cents">0 240 480 720 960</span><br>C (D +40) (F −20) (G +20) (B♭ −40)</td></tr>
+    <tr><td class="k">Kurd</td><td class="w">3</td><td>C D E♭ F G A♭ B♭</td></tr>
+    <tr><td class="k">Major pentatonic</td><td class="w">4</td><td>C D E G A</td></tr>
+    <tr><td class="k">Minor pentatonic</td><td class="w">5</td><td>C E♭ F G B♭</td></tr>
+    <tr><td class="k">Major</td><td class="w">6</td><td>C D E F G A B</td></tr>
+  </table>
+
+  <h2 style="margin-top:5mm">Choosing the scale</h2>
+  <p class="note" style="margin-top:0">With the button held, the position of P3 (left to right) chooses an option; on release it is saved for that family. The LED shows the colour of the option while the button is held. The note stays where P3 was when the choice began, also after release, until the knob returns to that position.</p>
+  <table class="tight">
+    <tr><th>P3</th><th>LED</th><th>Option</th></tr>
+    <tr><td class="k">1</td><td class="w"><span class="sw" style="background:#FFFFFF"></span>white</td><td>The family's own scale (factory)</td></tr>
+    <tr><td class="k"><span class="num">2–9</span></td><td class="w"><span class="sw" style="background:#FF0000"></span><span class="sw" style="background:#00FFFF"></span><span class="sw" style="background:#CBFF00"></span><span class="sw" style="background:#3200FF"></span><span class="sw" style="background:#00FF66"></span><span class="sw" style="background:#FF0098"></span><span class="sw" style="background:#0066FF"></span><span class="sw" style="background:#FF9900"></span></td><td>Major, natural minor, major pentatonic, minor pentatonic, Hirajoshi, Shur, Slendro, equiheptatonic</td></tr>
+    <tr><td class="k"><span class="num">10</span></td><td class="w"><span class="sw" style="background:#CC00FF"></span></td><td>Chromatic: semitones.</td></tr>
+    <tr><td class="k"><span class="num">11</span></td><td class="w"><span class="sw" style="background:#33FF00"></span></td><td>Free: follows the CV without snapping, with intermediate pitches.</td></tr>
+  </table>
+  <p class="note">With a CV cable connected, its voltage adds to P3 and moves the selection: keep it still or unplug it.</p>
+  <h2 style="margin-top:5mm">Choosing the tonic</h2>
+  <p class="note" style="margin-top:0">Double click (less than 300 ms between presses), second press held, and turn P3: 12 tonics, C to B, for the whole module. The LED shows a paler colour for each tonic: <span class="sw" style="background:#FF7272"></span><span class="sw" style="background:#72B8FF"></span><span class="sw" style="background:#FFFF72"></span><span class="sw" style="background:#B872FF"></span><span class="sw" style="background:#72FF72"></span><span class="sw" style="background:#FF72B8"></span><span class="sw" style="background:#72FFFF"></span><span class="sw" style="background:#FFB872"></span><span class="sw" style="background:#7272FF"></span><span class="sw" style="background:#B8FF72"></span><span class="sw" style="background:#FF72FF"></span><span class="sw" style="background:#72FFB8"></span> (C to B). It only affects the scale modes.</p>
+</section>
+
+<section>
+  <h2>How each hit sounds</h2>
+  <h3 style="margin-top:0">Notes at the same time</h3>
+  <table class="tight">
+    <tr><th>Situation</th><th>What happens</th></tr>
+    <tr><td class="k">Up to 4 notes</td><td>Each note keeps ringing until the end of its tail.</td></tr>
+    <tr><td class="k">A fifth note arrives</td><td>The oldest note is faded out in about 3.5 ms.</td></tr>
+    <tr><td class="k">Very fast hits</td><td>If the module cannot prepare a note in time, that hit does not sound. With normal rhythms it almost never happens.</td></tr>
+  </table>
+
+  <h3>Organic variation</h3>
+  <p>Every hit changes a little, so two equal hits do not sound identical. The strength of the hit is not controlled from outside: the timbre and the length of the note are what you play.</p>
+  <table class="tight">
+    <tr><th>What varies</th><th>How much</th></tr>
+    <tr><td class="k">Strike timbre</td><td class="w">±<span class="num">8</span> %</td></tr>
+    <tr><td class="k">Level</td><td class="w"><span class="num">0</span> to −<span class="num">2</span> dB</td></tr>
+    <tr><td class="k">Balance of overtones or partials</td><td class="w">±<span class="num">20</span> %</td></tr>
+    <tr><td class="k">Plucking point (strings)</td><td class="w">±<span class="num">6</span> %</td></tr>
+    <tr><td class="k">Nail or fingertip, attack noise (strings)</td><td class="w">±<span class="num">25</span> %</td></tr>
+    <tr><td class="k">Entry time</td><td class="w"><span class="num">0</span> to <span class="num">3</span> ms of delay</td></tr>
+  </table>
+  <p class="note">The strum delay between IN1 and IN2 adds to this entry time.</p>
+
+  <h3>Strum inside a note</h3>
+  <table class="tight">
+    <tr><th>Instrument</th><th>How the strings enter</th></tr>
+    <tr><td class="k">Charango and ronroco</td><td>The second string of the pair enters about 1.5 ms later.</td></tr>
+    <tr><td class="k">Guitarrón</td><td>Three unison strings between <span class="num">0</span> and <span class="num">9</span> ms, the octaves between <span class="num">13</span> and <span class="num">22</span> ms and a higher string around <span class="num">24</span> ms.</td></tr>
+    <tr><td class="k">The others</td><td>All strings or modes enter together.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Button</h2>
+  <table class="tight">
+    <tr><th>Press</th><th>Time</th><th>What it does</th></tr>
+    <tr><td class="k">Short</td><td class="w"><span class="num">&lt;2</span> s</td><td>Next family (applied 300 ms after release).</td></tr>
+    <tr><td class="k">Long</td><td class="w"><span class="num">&ge;2</span> s</td><td>Previous family. From 2 s the LED turns soft white.</td></tr>
+    <tr><td class="k">Held and P3</td><td class="w">&nbsp;</td><td>Chooses the scale of the family.</td></tr>
+    <tr><td class="k">Double click and P3</td><td class="w">&nbsp;</td><td>Chooses the tonic (second press held).</td></tr>
+  </table>
+
+  <h2 style="margin-top:5mm">LED</h2>
+  <p class="note" style="margin-top:0">For those who have the RGB LED of the Melon connected. Without it the module works the same.</p>
+  <table class="tight">
+    <tr><th>The LED shows</th><th>When</th></tr>
+    <tr><td class="k">Colour of the family</td><td>Always, dim at rest (see the table of families).</td></tr>
+    <tr><td class="k">Flash of the colour</td><td>On every hit. Afterwards the brightness follows the output level, so it fades with the tails of the notes.</td></tr>
+    <tr><td class="k">White, 1 blink</td><td>The family changed (next or previous).</td></tr>
+    <tr><td class="k">Soft white</td><td>Button held for 2 s or more: on release, previous family.</td></tr>
+    <tr><td class="k">Colour of the option</td><td>Button held while P3 moves: each scale has its colour (see Choosing the scale).</td></tr>
+    <tr><td class="k">Pale colour</td><td>Double click with the second press held: each tonic has its colour.</td></tr>
+  </table>
+
+  <h2 style="margin-top:5mm">Loading the firmware</h2>
+  <ol>
+    <li>Take the Melon out of the rack or disconnect its power. Do not connect USB and the rack at the same time.</li>
+    <li>Hold the <b>B</b> button of the board and connect the USB cable to the computer.</li>
+    <li>A new disk appears. Copy the file <span class="mono">sureste.uf2</span> onto it.</li>
+    <li>The board restarts by itself with the new firmware.</li>
+  </ol>
+
+  <h2 style="margin-top:5mm">Credits</h2>
+  <table class="tight">
+    <tr><td class="k">Sounds</td><td>Sureste bank, by Joaquín Contreras Soto</td></tr>
+    <tr><td class="k">Module</td><td>Melon by wgd modular, based on the MOD2 by HAGIWO</td></tr>
+    <tr><td class="k">Audio output</td><td>From the String Mouth firmware by s0ca</td></tr>
+  </table>
+</section>
+
+</body>
+</html>
