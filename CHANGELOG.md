@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.10.0](https://github.com/wgd-modular/melon-firmwares/compare/v1.9.0...v1.10.0) (2026-12-12)
+
+
+### Features
+
+* **sureste:** box strings and harps follow the CV, P3 pickup after choosing scale or tonic ([#49](https://github.com/wgd-modular/melon-firmwares/issues/49)) ([0e5a00a](https://github.com/wgd-modular/melon-firmwares/commit/0e5a00aa2a23dcb709dbad7bd06c09b994434130))
+
 ## [1.9.0](https://github.com/wgd-modular/melon-firmwares/compare/v1.8.1...v1.9.0) (2026-12-06)
 
 
