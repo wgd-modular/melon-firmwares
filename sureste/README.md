@@ -14,7 +14,7 @@ Spanish version: [MANUAL.md](MANUAL.md).
 | **IN2** | Plays the same note at another point of the family: P1 shifted by 15 to 40 % of the travel, to either side (it bounces back at the ends and changes on every hit). Somewhat louder than IN1. |
 | **P1** | Position inside the family. Each end is an instrument, and between them the timbre changes continuously (see Families). It is read at the moment of each hit. |
 | **P2** | Length of the notes: very short on the left, long on the right. It also changes the notes that are already ringing. |
-| **P3 + CV** | The note. The CV plays melodies (1V/oct) and P3 transposes. In lamellophones, gamelan, handpan and bars the notes that are ringing also follow the CV (see Glide with the CV). |
+| **P3 + CV** | The note. The CV plays melodies (1V/oct) and P3 transposes. The notes that are ringing also follow the CV (see Glide with the CV). |
 | **Button, short press** (under 2 seconds) | Next family. The change happens 300 ms after release, to leave room for a double click. |
 | **Button, long press** (2 seconds or more) | Previous family. From 2 seconds on the LED turns soft white. |
 | **Button held + P3** | Chooses the scale of the current family (see Scales). |
@@ -92,11 +92,11 @@ An example with a clock divider: the fast output to IN1 and the slow one to IN2.
 
 ## Glide with the CV
 
-In lamellophones, gamelan, handpan and bars, a note keeps following the CV after the hit. A slew, a glide module or an LFO on the CV bends the notes that are ringing, up to one octave above or below the pitch of the hit. Box strings and harps and zithers keep the pitch of the hit.
+In all six families a note keeps following the CV after the hit. A slew, a glide module or an LFO on the CV bends the notes that are ringing, up to one octave above or below the pitch of the hit. The body of each instrument and the sound of the strike keep their own pitch, as in the real instrument. In the strings, a note in the lowest octave may not reach the full octave downward.
 
 The hit snaps to the scale, as always. While the note rings, its pitch follows the CV and is pulled toward the notes of the scale: it stays almost flat near each note, moves faster between two notes and never jumps. With a free scale (Libre) the note follows the CV exactly. With any CV source, such as a sequencer, an LFO or random voltages, the result is a glide between notes of the scale without an external quantizer.
 
-While a scale or a tonic is being chosen with the button held, the note stays where P3 was when the choice began.
+While a scale or a tonic is being chosen with the button held, and afterwards until P3 is back at its starting position, the note stays where P3 was when the choice began.
 
 ## Scales
 
@@ -121,6 +121,8 @@ With the button held, turn P3: the position of the knob chooses among 11 options
 | 11 | lime green | Free: notes follow the CV without snapping, with any intermediate pitch. Useful for sliding the pitch or for your own tunings |
 
 The selection starts when P3 moves a little with the button held. A press that does not move P3 is still a family change. With a CV cable connected, its voltage adds to P3 and also moves the selection: to choose, keep the CV still or unplug it.
+
+While you choose, the note stays where P3 was when the choice began. When you release the button the note stays there too, and P3 does not move it until you bring the knob back to that position (or cross it). From then on P3 sets the note again. This pickup avoids a jump of pitch after choosing.
 
 ### Choosing the tonic
 

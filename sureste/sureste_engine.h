@@ -129,6 +129,10 @@ struct Peak {
 struct KsString {
   float* buf;
   int N, idx, wait;
+  // live pitch: the loop becomes a delay line of variable length (read pointer between the samples)
+  int cap, w;                // capacity of the buffer and write position (variable mode)
+  bool varMode;
+  float Lc, Lt, outPrev, ratioCur, mulLast;
   int fadeN, fadeI;  // fade-in for a string that starts late (its loop starts mid-wave)
   float f, rho, t60, gain, apC, apX1, apY1;
   bool bypass;  // added after the body filters (santur's sympathetic halo)
@@ -142,6 +146,13 @@ struct KsString {
     if (N > KS_MAX) N = KS_MAX;
     bypass = false;
     if (N > memLeft) { N = 0; gain = 0.0f; return 0; }
+    // spare room so the string can be lengthened (a lower pitch) while it rings: a fifth of what is left,
+    // up to one more loop; a note in the lowest octave may get less and then stops following earlier
+    int extra = (memLeft - N) / 5;
+    if (extra > N + 4) extra = N + 4;
+    if (extra < 0) extra = 0;
+    cap = N + extra;
+    varMode = false; ratioCur = 1.0f; mulLast = 1.0f; outPrev = 0.0f;
     buf = mem;
     float frac = Nreal + 0.5f - (float)N;
     apC = (1.0f - frac) / (1.0f + frac);
@@ -166,7 +177,7 @@ struct KsString {
     fadeN = wait > 0 ? (int)lrintf(sr * 0.002f) : 0;
     fadeI = 0;
     setDecay(1.0f);
-    return N;
+    return cap;
   }
   // a wide fingertip: round the initial shape with two circular box filters
   // of width frac * N (fewer high harmonics from the first sample)
@@ -184,9 +195,46 @@ struct KsString {
       for (int i = 0; i < N; i++) buf[i] = tmp[i];
     }
   }
-  void setDecay(float mul) { if (N) rho = powf(10.0f, -3.0f / (fmaxf(0.05f, t60 * mul) * f)); }
+  void setDecay(float mul) { mulLast = mul; if (N) rho = powf(10.0f, -3.0f / (fmaxf(0.05f, t60 * mul) * f * ratioCur)); }
+  // The loop becomes a delay line of variable length. The samples of the ring go in order
+  // (oldest first) to the start of the buffer; the same averaging as before keeps the sound.
+  void toVar(float sr) {
+    if (varMode || N == 0) return;
+    static float tmp[KS_MAX];
+    for (int i = 0; i < N; i++) tmp[i] = buf[(idx + i) % N];
+    for (int i = 0; i < N; i++) buf[i] = tmp[i];
+    w = N; if (w >= cap) w = 0;
+    Lc = Lt = (float)N;
+    varMode = true;
+  }
+  // ratio = current pitch / pitch of the strike
+  void retune(float sr, float ratio) {
+    if (N == 0) return;
+    toVar(sr);
+    ratioCur = ratio;
+    float Lw = sr / (f * ratio) + 0.5f;        // loop length for this pitch (the averaging gives -0.5)
+    Lt = fminf((float)(cap - 2), fmaxf(3.0f, Lw));
+    setDecay(mulLast);                         // the decay time stays the same in seconds
+  }
+  ESP_FAST inline float runVar() {
+    Lc += (Lt - Lc) * 0.02f;
+    float rd = (float)w - Lc;
+    if (rd < 0.0f) rd += (float)cap;
+    int i0 = (int)rd; float fr = rd - (float)i0;
+    int i1 = i0 + 1; if (i1 >= cap) i1 -= cap;
+    int i2 = i1 + 1; if (i2 >= cap) i2 -= cap;
+    float b0 = buf[i0], b1 = buf[i1], b2 = buf[i2];
+    float cur = b0 + (b1 - b0) * fr;          // the sample that leaves the loop
+    float nxt = b1 + (b2 - b1) * fr;          // the one after it (newer), as the ring averaged them
+    float y = rho * 0.5f * (cur + nxt);
+    buf[w] = y;
+    if (++w >= cap) w = 0;
+    if (fadeI < fadeN) { float t = (float)fadeI++ / fadeN; return cur * gain * t * t * (3.0f - 2.0f * t); }
+    return cur * gain;
+  }
   ESP_FAST inline float run() {
     if (wait > 0) { wait--; return 0.0f; }
+    if (varMode) return runVar();
     int nx = idx + 1; if (nx >= N) nx = 0;
     float cur = buf[idx];
     float x = rho * 0.5f * (cur + buf[nx]);
@@ -1173,10 +1221,11 @@ struct Sub {
   }
 
   // Follow a pitch change while the note rings: every mode and ring moves by `ratio`
-  // (current pitch / pitch at the strike). Only the modal engines (no strings); the
-  // transient and body filters keep their own frequencies. Runs on core 0, like setDecay.
+  // (current pitch / pitch at the strike). Modes and rings change their
+  // frequency, strings the length of their loop; the transient and body filters keep their own
+  // frequencies. Runs on core 0, like setDecay.
   void retune(float ratio) {
-    if (nStr) return;
+    for (int i = 0; i < nStr; i++) str[i].retune(sr, ratio);
     if (!rtInit) {
       for (int i = 0; i < nModes; i++) {
         rtW0[i] = acosf(clampf(modes[i].cw, -1.0f, 1.0f));
@@ -1458,7 +1507,7 @@ struct Voice {
       } else {
         u.n2 *= u.famGain;  // string families: level equalisation along the axis
       }
-      for (int i = 0; i < u.nStr; i++) used += u.str[i].N;
+      for (int i = 0; i < u.nStr; i++) used += u.str[i].cap;
       u.setDecay(decayMul);
       w[nSub++] = ws[k];
     }
